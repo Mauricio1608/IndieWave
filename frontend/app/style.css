@@ -1,0 +1,435 @@
+:root {
+  --papel: #fff6e5;
+  --tinta: #471420;
+  --rojo: #a31c32;
+  --linea: #d9c5b0;
+  --suave: #795654;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font:
+    16px "DM Sans Variable",
+    sans-serif;
+}
+main {
+  width: min(1080px, 90%);
+  margin: auto;
+  padding-bottom: 50px;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+  accent-color: var(--rojo);
+}
+button,
+.marca,
+.etiqueta,
+.radio,
+.line,
+.controles,
+.volumen,
+.buscar,
+.modo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-weight: 700;
+  transition:
+    color 0.16s,
+    background 0.16s,
+    transform 0.16s;
+}
+button:hover {
+  color: var(--rojo);
+}
+button:active {
+  transform: scale(0.98);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #d28239;
+  outline-offset: 3px;
+}
+.line {
+  justify-content: space-between;
+}
+header {
+  height: 90px;
+  border-bottom: 2px solid;
+}
+.marca,
+h1,
+h2 {
+  font:
+    italic 900 36px/1.1 Fraunces,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+.marca {
+  color: var(--rojo);
+}
+.pill,
+.play {
+  justify-content: center;
+  border: 1.5px solid;
+  border-radius: 80px;
+  padding: 11px 20px;
+  font-size: 15px;
+}
+.pill:hover {
+  background: #f6e6d3;
+}
+.player {
+  display: grid;
+  grid-template-columns: 48% 1fr;
+  gap: 5%;
+  align-items: center;
+  padding: clamp(36px, 4vw, 56px) 2%;
+  border-bottom: 2px solid;
+}
+.disco {
+  width: 97%;
+  position: relative;
+  filter: drop-shadow(0 12px 10px #40100728);
+}
+.portada {
+  width: 70%;
+  position: relative;
+  vertical-align: middle;
+  border-radius: 3px;
+}
+.disco .portada {
+  box-shadow: 6px 0 10px #21061250;
+}
+.vinilo {
+  width: 68%;
+  position: absolute;
+  right: 0;
+  top: 1.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle,
+      #fadd9a 1%,
+      #9e1931 1.1% 27%,
+      #2b2021 27.3% 31%,
+      transparent 31.5%
+    ),
+    repeating-radial-gradient(circle, #1e1719a1 0px 1px, transparent 1.5px 3px),
+    conic-gradient(
+      from 25deg,
+      #141112,
+      #665450 12%,
+      #171217 25%,
+      #322929 35%,
+      #161213 50%,
+      #554b45 62%,
+      #1b1214 75%,
+      #372831 87%,
+      #141112
+    );
+  border: 4px solid #23191a;
+  outline: 1px solid #444;
+  animation: giro 8s linear infinite paused;
+}
+.gira {
+  animation-play-state: running;
+}
+@keyframes giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vinilo {
+    animation: none;
+  }
+}
+.panel {
+  min-width: 0;
+}
+.etiqueta {
+  color: var(--rojo);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+}
+.etiqueta i {
+  width: 9px;
+  height: 9px;
+  background: #ca2136;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #bb21351c;
+  margin: 0 3px;
+}
+.radio {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--suave);
+}
+button.radio {
+  text-decoration: underline;
+  color: var(--rojo);
+}
+h1 {
+  font-size: clamp(38px, 4vw, 58px);
+  margin: 22px 0 6px;
+  overflow-wrap: anywhere;
+}
+.artista {
+  font-size: 20px;
+  color: var(--suave);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.onda {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  height: 54px;
+  margin-top: 25px;
+}
+.onda i {
+  width: 0.72%;
+  min-height: 5px;
+  background: #d5b49f;
+  border-radius: 5px;
+}
+.onda input {
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.onda:focus-within {
+  outline: 2px solid;
+}
+.tiempo,
+.duracion {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--suave);
+}
+.controles {
+  margin-top: 23px;
+  gap: 18px;
+}
+.red,
+.red:hover {
+  color: var(--papel);
+  background: var(--rojo);
+  border: none;
+}
+.red:hover {
+  background: #7e1328;
+}
+.play {
+  height: 54px;
+  width: 54px;
+  padding: 0;
+}
+.ancho {
+  width: auto;
+  padding: 0 23px;
+}
+.volumen {
+  margin-left: auto;
+}
+.volumen input {
+  width: clamp(65px, 8vw, 110px);
+  height: 5px;
+  cursor: pointer;
+}
+.catalogo {
+  margin: 30px 0 16px;
+}
+.buscar {
+  border: 1px solid var(--linea);
+  border-radius: 30px;
+  padding: 11px 16px;
+  color: var(--suave);
+}
+.buscar input {
+  border: none;
+  background: none;
+  font-size: 14px;
+  width: 193px;
+}
+.tema {
+  width: 100%;
+  padding: 12px 9px;
+  border-top: 1px solid var(--linea);
+  gap: 18px;
+  text-align: left;
+}
+.tema:hover {
+  background: #f7e8d5;
+}
+.tema .portada {
+  width: 50px;
+  flex: none;
+}
+.datos {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  margin-right: auto;
+}
+.datos > * {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.datos small {
+  font-weight: 500;
+  color: var(--suave);
+}
+.activo {
+  color: var(--rojo);
+}
+.duracion {
+  margin: 0 12px;
+}
+dialog {
+  background: var(--papel);
+  color: var(--tinta);
+  border: none;
+  border-radius: 18px;
+  width: min(92%, 440px);
+  padding: 28px;
+}
+dialog::backdrop {
+  background: #280a18a6;
+}
+form {
+  display: grid;
+  gap: 16px;
+}
+form p {
+  margin: 0;
+  font-size: 14px;
+}
+form label {
+  font-weight: 700;
+  font-size: 14px;
+}
+form input {
+  font-weight: 400;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--linea);
+  padding: 10px;
+  border-radius: 7px;
+  margin-top: 5px;
+}
+[role="alert"] {
+  color: var(--rojo);
+}
+@media (max-width: 800px) {
+  .player {
+    grid-template-columns: 42% 1fr;
+    padding-inline: 0;
+  }
+  .controles {
+    gap: 12px;
+  }
+  .ancho {
+    padding: 0 16px;
+  }
+}
+@media (max-width: 680px) {
+  main {
+    width: 89%;
+  }
+  header {
+    height: 72px;
+  }
+  .marca,
+  h2 {
+    font-size: 27px;
+  }
+  .marca {
+    gap: 5px;
+  }
+  .marca svg {
+    width: 30px;
+  }
+  .pill {
+    font-size: 13px;
+    padding: 9px 12px;
+    gap: 5px;
+  }
+  .player {
+    display: block;
+    padding: 26px 0;
+  }
+  .disco {
+    width: min(81%, 335px);
+    margin: 0 auto 26px;
+  }
+  .radio {
+    font-size: 13px;
+  }
+  h1 {
+    margin-top: 13px;
+    font-size: 36px;
+  }
+  .artista {
+    font-size: 16px;
+  }
+  .onda {
+    margin-top: 12px;
+    height: 38px;
+  }
+  .controles {
+    margin-top: 14px;
+  }
+  .play {
+    height: 46px;
+    font-size: 14px;
+    min-width: 46px;
+  }
+  .catalogo {
+    margin: 22px 0 14px;
+  }
+  .buscar {
+    padding: 9px 11px;
+    gap: 5px;
+  }
+  .buscar input {
+    width: 32vw;
+    font-size: 13px;
+  }
+  .tema {
+    gap: 11px;
+    padding: 10px 0;
+  }
+  .tema .portada {
+    width: 43px;
+  }
+  .duracion {
+    margin: 0 3px;
+  }
+}
