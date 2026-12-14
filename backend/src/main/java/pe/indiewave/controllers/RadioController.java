@@ -2,33 +2,40 @@ package pe.indiewave.controllers;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
-import org.springframework.http.*;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
-import pe.indiewave.dtos.*;
+import pe.indiewave.dtos.CancionDTO;
+import pe.indiewave.dtos.EmisionDTO;
 import pe.indiewave.servicesinterfaces.IRadioService;
 
 import java.io.IOException;
-import java.security.MessageDigest;
 import java.util.List;
-import static java.nio.charset.StandardCharsets.UTF_8;
 
 @RestController
 @RequestMapping("/api")
 public class RadioController {
     private final IRadioService radio;
-    private final String clave;
 
-    public RadioController(IRadioService radio, @Value("${radio.clave}") String clave) {
+    public RadioController(IRadioService radio) {
         this.radio = radio;
-        this.clave = clave;
     }
 
     @GetMapping("/canciones")
-    public List<CancionDTO> listar() { return radio.catalogo(); }
+    public List<CancionDTO> listar() {
+        return radio.catalogo();
+    }
 
     @GetMapping("/radio")
     public ResponseEntity<EmisionDTO> directo() {
@@ -39,19 +46,18 @@ public class RadioController {
     public ResponseEntity<Resource> audio(@PathVariable long id) {
         var recurso = radio.audio(id);
         String tipo = recurso.getFilename().endsWith(".mp3") ? "audio/mpeg" : "audio/wav";
-        return ResponseEntity.ok().header("X-Content-Type-Options", "nosniff")
-                .contentType(MediaType.parseMediaType(tipo)).body(recurso);
+        return ResponseEntity.ok()
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(MediaType.parseMediaType(tipo))
+                .body(recurso);
     }
 
     @PostMapping("/canciones")
+    @PreAuthorize("hasRole('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
-    public CancionDTO subir(@RequestHeader(value = "X-Admin-Key", defaultValue = "") String enviada,
-                            @RequestParam @NotBlank @Size(max = 100) String titulo,
+    public CancionDTO subir(@RequestParam @NotBlank @Size(max = 100) String titulo,
                             @RequestParam @NotBlank @Size(max = 100) String artista,
                             @RequestParam MultipartFile archivo) throws IOException {
-        if (clave.isBlank() || !MessageDigest.isEqual(clave.getBytes(UTF_8), enviada.getBytes(UTF_8))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
-        }
         return radio.subir(titulo, artista, archivo);
     }
 }

@@ -1,9 +1,10 @@
-package pe.indiewave.servicesimpl;
+package pe.indiewave.servicesimplements;
 
 import pe.indiewave.entities.Cancion;
+import pe.indiewave.servicesinterfaces.IAlmacenAudio;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.nio.file.*;
 import java.util.List;
 import java.util.Random;
 import static java.lang.Math.*;
@@ -14,15 +15,15 @@ final class PistasDemo {
     private static final int HZ = 22050;
     private static final int[] MELODIA = {12, 7, 14, 16, 19, 14, 7, 11, 4, 7, 12, 16, 11, 7, 2, 4};
 
-    static List<Cancion> generar(Path carpeta) throws IOException {
+    static List<Cancion> generar(IAlmacenAudio almacen) throws IOException {
         return List.of(
-            grabar(carpeta, "Luz de tribuna", 110, 600, new int[]{0, 5, 9, 7}),
-            grabar(carpeta, "Costa Verde", 98, 500, new int[]{9, 5, 0, 7}),
-            grabar(carpeta, "Último paradero", 130.81, 750, new int[]{5, 7, 0, 9})
+            grabar(almacen, "Luz de tribuna", 110, 600, new int[]{0, 5, 9, 7}),
+            grabar(almacen, "Costa Verde", 98, 500, new int[]{9, 5, 0, 7}),
+            grabar(almacen, "Último paradero", 130.81, 750, new int[]{5, 7, 0, 9})
         );
     }
 
-    private static Cancion grabar(Path carpeta, String nombre, double base, int pulso, int[] acordes)
+    private static Cancion grabar(IAlmacenAudio almacen, String nombre, double base, int pulso, int[] acordes)
             throws IOException {
         int ms = 64 * pulso;
         int bytes = 2 * (HZ * ms / 1000);
@@ -47,7 +48,7 @@ final class PistasDemo {
             wav.putShort((short) (v * 30000));
         }
         String archivo = "demo-" + pulso + ".wav";
-        Files.write(carpeta.resolve(archivo), wav.array());
+        almacen.guardar(archivo, new ByteArrayInputStream(wav.array()));
         return new Cancion(nombre, "IndieWave", archivo, ms);
     }
 }
