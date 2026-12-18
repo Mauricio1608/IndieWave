@@ -1,0 +1,1 @@
+ALTER TABLE public.cancion ADD COLUMN IF NOT EXISTS portada VARCHAR(255);

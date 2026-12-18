@@ -9,3 +9,7 @@ data/
 .DS_Store
 *.log
 next-env.d.ts
+
+/backend/config/application-local.properties
+.angular/
+dist/

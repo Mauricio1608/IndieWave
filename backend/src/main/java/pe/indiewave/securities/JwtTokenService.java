@@ -28,17 +28,18 @@ public class JwtTokenService {
 
     public LoginResponseDTO emitir(Authentication usuario) {
         var ahora = reloj.instant();
+        var vence = ahora.plus(VIGENCIA);
         var roles = usuario.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList();
         var claims = JwtClaimsSet.builder()
                 .issuer(EMISOR)
                 .subject(usuario.getName())
                 .issuedAt(ahora)
-                .expiresAt(ahora.plus(VIGENCIA))
+                .expiresAt(vence)
                 .claim("roles", roles)
                 .build();
         var encabezado = JwsHeader.with(MacAlgorithm.HS256).build();
         var token = encoder.encode(JwtEncoderParameters.from(encabezado, claims)).getTokenValue();
 
-        return new LoginResponseDTO(token, usuario.getName(), roles);
+        return new LoginResponseDTO(token, usuario.getName(), roles, vence.getEpochSecond());
     }
 }

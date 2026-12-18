@@ -1,0 +1,37 @@
+<main class="contenedor zona-cuenta">
+  <form class="formulario-cuenta" (submit)="enviar($event)">
+    <h2>{{ registro ? 'Registrarse' : 'Iniciar sesión' }}</h2>
+
+    <label>
+      {{ registro ? 'Correo electrónico' : 'Usuario o correo' }}
+      <input name="usuario" [type]="registro ? 'email' : 'text'" maxlength="100"
+             [autocomplete]="registro ? 'email' : 'username'" required>
+    </label>
+
+    <label>
+      Contraseña
+      <input name="password" type="password" [attr.minlength]="registro ? 8 : null" maxlength="72"
+             [autocomplete]="registro ? 'new-password' : 'current-password'" required>
+    </label>
+
+    @if (registro) {
+      <label>
+        Confirma tu contraseña
+        <input name="confirmar" type="password" minlength="8" maxlength="72"
+               autocomplete="new-password" required>
+      </label>
+    }
+
+    <button class="boton-sesion" type="submit" [disabled]="ocupado()">
+      {{ registro ? 'Crear cuenta' : 'Iniciar sesión' }}
+    </button>
+
+    @if (aviso()) {
+      <p role="status">{{ aviso() }}</p>
+    }
+
+    <a [routerLink]="registro ? '/login' : '/registro'" [queryParams]="retorno">
+      {{ registro ? 'Ya tengo cuenta' : 'Crear una cuenta' }}
+    </a>
+  </form>
+</main>

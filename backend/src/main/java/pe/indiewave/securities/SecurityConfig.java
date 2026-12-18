@@ -25,13 +25,15 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import pe.indiewave.configs.SeguridadProperties;
-
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import pe.indiewave.repositories.OyenteRepository;
+import java.util.Locale;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.SecureRandom;
@@ -45,9 +47,8 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @EnableConfigurationProperties(SeguridadProperties.class)
 public class SecurityConfig {
     private static final String[] LECTURA_PUBLICA = {
-            "/api/radio", "/api/canciones", "/api/canciones/*/audio"
+            "/api/radio", "/api/canciones/*/audio", "/api/canciones/*/portada"
     };
-
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SeguridadProperties propiedades,
                                             Environment ambiente) throws Exception {
@@ -63,10 +64,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(acceso -> acceso
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/canciones").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.HEAD, "/api/canciones").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, LECTURA_PUBLICA).permitAll()
                         .requestMatchers(HttpMethod.HEAD, LECTURA_PUBLICA).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/registro").permitAll()
+                        .requestMatchers("/api/biblioteca", "/api/biblioteca/**").hasRole("OYENTE")
                         .requestMatchers(HttpMethod.POST, "/api/canciones").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
+                        .requestMatchers(HttpMethod.PATCH, "/api/canciones/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/canciones/*").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(jwt -> jwt.jwt(config -> config.jwtAuthenticationConverter(conversor)));
 
@@ -78,23 +85,43 @@ public class SecurityConfig {
     }
 
     @Bean
-    AuthenticationManager authenticationManager(SeguridadProperties propiedades) {
-        var encoder = new BCryptPasswordEncoder();
-        var usuarios = new InMemoryUserDetailsManager();
+    BCryptPasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-        if (propiedades.tieneAdministrador()) {
-            if (propiedades.contrasena().getBytes(UTF_8).length > 72) {
-                throw new IllegalStateException("ADMIN_PASSWORD admite hasta 72 bytes con BCrypt.");
+    @Bean
+    AuthenticationManager authenticationManager(SeguridadProperties propiedades,
+                                                OyenteRepository oyentes, BCryptPasswordEncoder encoder) {
+        UserDetails administrador = crearAdministrador(propiedades, encoder);
+
+        var proveedor = new DaoAuthenticationProvider(nombre -> {
+            if (administrador != null && administrador.getUsername().equalsIgnoreCase(nombre)) {
+                return User.withUserDetails(administrador).build();
             }
-            usuarios.createUser(User.withUsername(propiedades.usuario())
-                    .password(encoder.encode(propiedades.contrasena()))
-                    .roles("ADMIN")
-                    .build());
-        }
 
-        var proveedor = new DaoAuthenticationProvider(usuarios);
+            String correo = nombre.strip().toLowerCase(Locale.ROOT);
+            String clave = oyentes.clave(correo)
+                    .orElseThrow(() -> new UsernameNotFoundException("Cuenta no encontrada."));
+
+            return User.withUsername(correo).password(clave).roles("OYENTE").build();
+        });
+
         proveedor.setPasswordEncoder(encoder);
         return new ProviderManager(proveedor);
+    }
+
+    private UserDetails crearAdministrador(SeguridadProperties propiedades, BCryptPasswordEncoder encoder) {
+        if (!propiedades.tieneAdministrador()) {
+            return null;
+        }
+        if (propiedades.contrasena().getBytes(UTF_8).length > 72) {
+            throw new IllegalStateException("ADMIN_PASSWORD admite hasta 72 bytes con BCrypt.");
+        }
+
+        return User.withUsername(propiedades.usuario())
+                .password(encoder.encode(propiedades.contrasena()))
+                .roles("ADMIN")
+                .build();
     }
 
     @Bean
@@ -136,7 +163,7 @@ public class SecurityConfig {
         var configuracion = new CorsConfiguration();
         configuracion.setAllowedOrigins(propiedades.origenesCors().stream()
                 .map(String::strip).filter(s -> !s.isEmpty()).toList());
-        configuracion.setAllowedMethods(List.of("GET", "HEAD", "POST", "OPTIONS"));
+        configuracion.setAllowedMethods(List.of("GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"));
         configuracion.setAllowedHeaders(List.of("Authorization", "Content-Type", "Range", "X-Admin-Key"));
         configuracion.setExposedHeaders(List.of("Accept-Ranges", "Content-Range", "Content-Length"));
 

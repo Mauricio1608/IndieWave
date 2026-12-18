@@ -1,0 +1,44 @@
+<main class="contenedor zona-cuenta zona-biblioteca">
+  <h2>Mi biblioteca</h2>
+
+  @if (sesion.esOyente()) {
+    @if (seleccion(); as pista) {
+      <div class="biblioteca-escucha">
+        <strong>{{ pista.titulo }}</strong>
+        <audio controls autoplay [src]="radio.audio(pista.id)"></audio>
+      </div>
+    }
+
+    <ul class="lista-biblioteca">
+      @for (cancion of canciones(); track cancion.id) {
+        <li>
+          @if (cancion.portadaUrl; as portada) {
+            <img [src]="portada" alt="">
+          }
+          <div class="biblioteca-pista">
+            <strong>{{ cancion.titulo }}</strong>
+            <span>{{ cancion.artista }}</span>
+          </div>
+          <button class="enlace-admin" type="button" (click)="seleccion.set(cancion)">Escuchar</button>
+          <button class="enlace-admin" type="button" (click)="quitar(cancion.id)"
+                  [disabled]="ocupado()">Quitar</button>
+        </li>
+      } @empty {
+        <li>{{ ocupado() ? 'Cargando…' : 'Guarda una canción desde la radio con Ⓤ.' }}</li>
+      }
+    </ul>
+    <a class="enlace-admin" routerLink="/">Ir a la radio</a>
+  } @else {
+    <p>Entra como oyente para guardar las canciones que descubras al aire.</p>
+    @if (!sesion.activa()) {
+      <div class="grupo-sesion">
+        <a class="enlace-admin" routerLink="/login" [queryParams]="{de: 'biblioteca'}">Iniciar sesión</a>
+        <a class="enlace-admin" routerLink="/registro" [queryParams]="{de: 'biblioteca'}">Registrarse</a>
+      </div>
+    }
+  }
+
+  @if (aviso()) {
+    <p role="status">{{ aviso() }}</p>
+  }
+</main>

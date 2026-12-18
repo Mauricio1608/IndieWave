@@ -1,0 +1,107 @@
+<main class="contenedor admin">
+  @if (token()) {
+    <header class="admin-titulo">
+      <div>
+        <h2>Catálogo</h2>
+        <p>Administra la música de Radio1924.</p>
+      </div>
+      <div class="acciones-admin">
+        <button class="primario" type="button" (click)="cerrarFormulario(); mostrarSubida.set(true)"
+        [disabled]="ocupado() || mostrarSubida() || !!editando()">
+  Subir MP3
+</button>
+      </div>
+    </header>
+
+    @if (mostrarSubida() || editando()) {
+  @let pista = editando();
+
+  <form class="formulario-admin" (submit)="guardar($event)">
+    <h3>{{ pista ? 'Editar canción' : 'Subir MP3' }}</h3>
+
+    <label>Título
+      <input name="titulo" [value]="pista?.titulo ?? ''" required maxlength="100">
+    </label>
+
+    <label>Artista
+      <input name="artista" [value]="pista?.artista ?? ''" required maxlength="100">
+    </label>
+
+    @if (!pista) {
+      <label>Archivo MP3 <input name="archivo" type="file" accept=".mp3,audio/mpeg" required></label>
+    }
+
+    @if (pista?.portadaUrl; as portada) {
+      <img class="mini-admin" [src]="portada" alt="Portada actual">
+    }
+
+    <label>Portada JPG o PNG
+      <input name="portada" type="file" accept="image/jpeg,image/png">
+    </label>
+
+    <div class="acciones-admin">
+      <button class="primario" type="submit" [disabled]="ocupado()">
+        {{ pista ? 'Guardar cambios' : 'Publicar canción' }}
+      </button>
+      <button class="contorno" type="button" (click)="cerrarFormulario()" [disabled]="ocupado()">
+        Cancelar
+      </button>
+    </div>
+  </form>
+}
+    
+
+    <label class="buscar-admin">
+      Buscar en el catálogo
+      <input #buscar type="search" [value]="busqueda()" (input)="busqueda.set(buscar.value)"
+             placeholder="Buscar por título o artista">
+    </label>
+
+    <p>{{ visibles().length }} {{ visibles().length === 1 ? 'canción' : 'canciones' }}</p>
+
+    @if (previa(); as pista) {
+      <div class="previa-admin">
+        <div>
+          <strong>{{ pista.titulo }}</strong>
+          <audio controls autoplay [src]="radio.audio(pista.id)"></audio>
+        </div>
+        <button class="contorno" type="button" (click)="previa.set(null)">Cerrar reproductor</button>
+      </div>
+    }
+
+    <ul class="lista-admin">
+      @for (cancion of visibles(); track cancion.id) {
+        <li>
+          @if (cancion.portadaUrl; as portada) {
+  <img class="mini-admin" [src]="portada" alt="">
+} @else {
+  <span class="mini-admin" aria-hidden="true">♫</span>
+}
+          <div class="metadatos">
+            <strong>{{ cancion.titulo }}</strong>
+            <span>{{ cancion.artista }}</span>
+          </div>
+          <span class="duracion">{{ tiempo(cancion.duracionMs) }}</span>
+          <div class="acciones-pista">
+  <button class="contorno" type="button" (click)="previa.set(cancion)"
+          [attr.aria-label]="'Preescuchar ' + cancion.titulo">Preescuchar</button>
+
+  <button class="contorno" type="button" (click)="abrirEditor(cancion)"
+          [disabled]="ocupado() || mostrarSubida() || !!editando()">Editar</button>
+
+  <button class="contorno" type="button" (click)="eliminar(cancion)"
+          [disabled]="ocupado()">Eliminar</button>
+</div>
+        </li>
+      } @empty {
+        <li>{{ ocupado() ? 'Cargando catálogo…' : 'No hay canciones para mostrar.' }}</li>
+      }
+    </ul>
+  } @else {
+  <a class="enlace-admin" href="/login">Iniciar sesión</a>
+}
+
+  @if (aviso()) {
+    <p class="aviso-admin" role="status">{{ aviso() }}</p>
+  }
+</main>

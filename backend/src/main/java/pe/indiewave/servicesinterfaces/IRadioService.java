@@ -10,5 +10,8 @@ public interface IRadioService {
     List<CancionDTO> catalogo();
     EmisionDTO enVivo();
     Resource audio(long id);
-    CancionDTO subir(String titulo, String artista, MultipartFile mp3) throws IOException;
+    Resource portada(long id);
+    CancionDTO subir(String titulo, String artista, MultipartFile mp3, MultipartFile portada) throws IOException;
+    CancionDTO editar(long id, String titulo, String artista, MultipartFile portada) throws IOException;
+    void eliminar(long id);
 }

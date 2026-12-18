@@ -16,6 +16,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import pe.indiewave.dtos.CancionDTO;
 import pe.indiewave.dtos.EmisionDTO;
 import pe.indiewave.servicesinterfaces.IRadioService;
@@ -57,7 +59,36 @@ public class RadioController {
     @ResponseStatus(HttpStatus.CREATED)
     public CancionDTO subir(@RequestParam @NotBlank @Size(max = 100) String titulo,
                             @RequestParam @NotBlank @Size(max = 100) String artista,
-                            @RequestParam MultipartFile archivo) throws IOException {
-        return radio.subir(titulo, artista, archivo);
+                            @RequestParam MultipartFile archivo,
+                            @RequestParam(required = false) MultipartFile portada) throws IOException {
+        return radio.subir(titulo, artista, archivo, portada);
+    }
+
+    @PatchMapping("/canciones/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public CancionDTO editar(@PathVariable long id,
+                             @RequestParam @NotBlank @Size(max = 100) String titulo,
+                             @RequestParam @NotBlank @Size(max = 100) String artista,
+                             @RequestParam(required = false) MultipartFile portada) throws IOException {
+        return radio.editar(id, titulo, artista, portada);
+    }
+
+    @DeleteMapping("/canciones/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void eliminar(@PathVariable long id) {
+        radio.eliminar(id);
+    }
+
+    @GetMapping("/canciones/{id}/portada")
+    public ResponseEntity<Resource> portada(@PathVariable long id) {
+        var recurso = radio.portada(id);
+        var tipo = recurso.getFilename().endsWith(".jpg") ? MediaType.IMAGE_JPEG : MediaType.IMAGE_PNG;
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(tipo)
+                .body(recurso);
+
     }
 }

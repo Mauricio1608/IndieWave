@@ -13,6 +13,7 @@ public class Cancion {
     @Column(nullable = false, unique = true)
     private String archivo;
     private long duracionMs;
+    private String portada;
 
     protected Cancion() {}
 
@@ -28,4 +29,15 @@ public class Cancion {
     public String getArtista() { return artista; }
     public String getArchivo() { return archivo; }
     public long getDuracionMs() { return duracionMs; }
+    public String getPortada() {
+        return portada;
+    }
+
+    public void editar(String titulo, String artista, String portada) {
+        this.titulo = titulo;
+        this.artista = artista;
+        if (portada != null) {
+            this.portada = portada;
+        }
+    }
 }

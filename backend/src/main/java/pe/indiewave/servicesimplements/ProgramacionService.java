@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Propagation;
 import pe.indiewave.dtos.CancionDTO;
 import pe.indiewave.dtos.EmisionDTO;
 import pe.indiewave.entities.Cancion;
@@ -38,17 +39,25 @@ public class ProgramacionService {
     @Transactional(rollbackFor = IOException.class)
     public void inicializar(boolean demos) throws IOException {
         var estado = bloquearEstado();
-        if (demos && canciones.count() == 0) {
-            canciones.saveAll(PistasDemo.generar(almacen));
-            estado.setInicioMs(reloj.millis());
-        } else if (estado.getInicioMs() == 0) {
+        if (estado.getInicioMs() == 0) {
+            if (demos && canciones.count() == 0) {
+                canciones.saveAll(PistasDemo.generar(almacen));
+            }
             estado.setInicioMs(reloj.millis());
         }
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public EmisionDTO enVivo() {
-        var estado = estados.findById(RADIO).orElseThrow();
+        return calcularEmision(estados.findById(RADIO).orElseThrow());
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public EmisionDTO enVivoParaGuardar() {
+        return calcularEmision(bloquearEstado());
+    }
+
+    private EmisionDTO calcularEmision(EstadoRadio estado) {
         var lista = canciones.findAllByOrderByIdAsc().stream().map(CancionDTO::desde).toList();
         return programacion(lista, reloj.millis() - estado.getInicioMs());
     }
@@ -62,6 +71,48 @@ public class ProgramacionService {
         var guardada = canciones.save(nueva);
         estado.setInicioMs(ahora - posicion);
         return CancionDTO.desde(guardada);
+    }
+
+    public record Edicion(CancionDTO cancion, String portadaAnterior) {}
+
+    @Transactional
+    public Edicion editar(long id, String titulo, String artista, String portada) {
+        bloquearEstado();
+        var cancion = canciones.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Canción no encontrada."));
+
+        String anterior = portada == null ? null : cancion.getPortada();
+        cancion.editar(titulo, artista, portada);
+        return new Edicion(CancionDTO.desde(cancion), anterior);
+    }
+
+    @Transactional
+    public Cancion eliminar(long id) {
+        var estado = bloquearEstado();
+        var lista = canciones.findAllByOrderByIdAsc();
+        long ciclo = lista.stream().mapToLong(Cancion::getDuracionMs).sum();
+        long inicioPista = 0;
+
+        for (var cancion : lista) {
+            if (cancion.getId() == id) {
+                long ahora = reloj.millis();
+                long posicion = Math.floorMod(ahora - estado.getInicioMs(), ciclo);
+                long finPista = inicioPista + cancion.getDuracionMs();
+
+                if (posicion >= finPista) {
+                    posicion -= cancion.getDuracionMs();
+                } else if (posicion >= inicioPista) {
+                    posicion = inicioPista;
+                }
+
+                canciones.delete(cancion);
+                estado.setInicioMs(ahora - posicion);
+                return cancion;
+            }
+            inicioPista += cancion.getDuracionMs();
+        }
+
+        throw new ResponseStatusException(NOT_FOUND, "Canción no encontrada.");
     }
 
     private EstadoRadio bloquearEstado() {

@@ -1,0 +1,120 @@
+.admin { padding-block: clamp(2rem, 4.5vw, 4rem); }
+
+.admin-titulo, .acciones-admin, .previa-admin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.admin-titulo h2 {
+  margin: 0;
+  font: 800 clamp(4rem, 8.2vw, 7rem)/.92 var(--titulares);
+}
+
+.admin-titulo p, .admin > p, .metadatos span, .duracion {
+  color: var(--texto-suave);
+}
+
+.admin-titulo p { margin: 1rem 0; font-size: 1.16rem; }
+
+.formulario-admin, .previa-admin, .lista-admin {
+  border: 1px solid var(--borde);
+  border-radius: .6rem;
+  background: var(--papel);
+}
+
+.formulario-admin, .previa-admin { padding: 1.25rem; margin-block: 1rem; }
+.formulario-admin { display: grid; gap: 1rem; max-width: 42rem; }
+.acceso-admin { max-width: 28rem; margin-inline: auto; }
+
+.formulario-admin h2, .formulario-admin h3 {
+  margin: 0;
+  font: 700 2.4rem/1 var(--titulares);
+}
+
+.buscar-admin, .formulario-admin label { display: grid; gap: .4rem; }
+.buscar-admin { max-width: 42rem; margin-top: 1.4rem; font-weight: 600; }
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: .85rem;
+  border: 1px solid var(--borde);
+  border-radius: .4rem;
+  background: var(--papel);
+  color: var(--oscuro);
+}
+
+.primario, .contorno {
+  padding: .75rem 1rem;
+  border: 1px solid var(--granate);
+  border-radius: .45rem;
+  font-weight: 700;
+}
+
+.primario { color: var(--papel); background: var(--granate); }
+.contorno { color: var(--granate); background: var(--papel); }
+
+.lista-admin { margin: 0; padding: 0; list-style: none; }
+
+.lista-admin li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: .9rem 1.25rem;
+  min-height: 5.7rem;
+}
+
+.lista-admin li + li { border-top: 1px solid var(--borde); }
+
+.mini-admin {
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  aspect-ratio: 1;
+  border-radius: .35rem;
+  color: var(--papel);
+  background: linear-gradient(145deg, #ba7882, var(--vino));
+  font-size: 1.35rem;
+}
+
+.metadatos strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font: 700 clamp(1.5rem, 2.4vw, 2rem)/1.05 var(--titulares);
+}
+
+.metadatos span, .previa-admin audio { display: block; margin-top: .35rem; }
+.previa-admin audio { max-width: 100%; }
+.aviso-admin { font-weight: 600; }
+
+@media (max-width: 600px) {
+  .lista-admin li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .7rem;
+    padding: .8rem;
+  }
+
+  .lista-admin li button { grid-column: 2 / -1; justify-self: start; }
+  .mini-admin { width: 2.75rem; }
+}
+
+.acciones-pista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+img.mini-admin {
+  display: block;
+  object-fit: cover;
+}
+
+@media (max-width: 700px) {
+  .lista-admin li .acciones-pista {
+    grid-column: 2 / -1;
+  }
+}
