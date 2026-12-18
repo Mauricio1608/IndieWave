@@ -1,0 +1,111 @@
+@let directo = emision();
+@let accion = sintonizada() ? 'Pausar' : 'Escuchar radio';
+
+@if (directo && !sesion.esAdmin()) {
+  <button class="boton-guardar" type="button" (click)="guardarAlAire(directo.cancion.id)"
+          [disabled]="guardando() || (sesion.esOyente() && guardadas().has(directo.cancion.id))"
+          [attr.aria-label]="sesion.esOyente() && guardadas().has(directo.cancion.id)
+            ? 'Guardada en Mi biblioteca' : 'Guardar en Mi biblioteca'">
+    <span aria-hidden="true">Ⓤ</span>
+  </button>
+}
+
+@if (avisoBiblioteca()) {
+  <p role="status">{{ avisoBiblioteca() }}</p>
+}
+
+<main class="contenedor pagina" id="radio">
+  <header class="portada-titulo">
+    <div>
+      <h2>RADIO<span>1924</span></h2>
+      <p>Rock alternativo, ruido local y música fuera del dial.</p>
+    </div>
+    <p class="senal">Señal abierta <small>Lima, Perú · UTC−5</small></p>
+  </header>
+
+  <section class="panel-radio" aria-label="Radio en directo">
+    <div class="portada-radio" aria-hidden="true">
+      @if (directo?.cancion?.portadaUrl; as portada) {
+  <img [src]="portada" alt="">
+} @else {
+  <span>1924</span>
+}
+    </div>
+
+    <div class="detalle-radio">
+      @if (directo) {
+        <p class="estado">● En vivo</p>
+        <h2>{{ directo.cancion.titulo }}</h2>
+        <p class="artista">{{ directo.cancion.artista }}</p>
+
+        <div class="onda" aria-hidden="true">
+  @for (altura of barras; track $index) {
+    <span [style.height.%]="altura"></span>
+  }
+</div>
+
+      } @else {
+        <h2>Emisión no disponible</h2>
+      }
+
+      <button class="boton-crema" type="button" (click)="alternar()"
+              [disabled]="!directo && !sintonizada()">
+        {{ accion }}
+      </button>
+
+      @if (aviso()) {
+        <p role="status">{{ aviso() }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="programacion" id="programacion" aria-labelledby="titulo-programacion">
+    <h2 id="titulo-programacion">Programación</h2>
+    <div class="bloque-programa">
+      <div>
+        <p class="estado">{{ directo ? 'Al aire' : 'Emisión no disponible' }}</p>
+        <h3>Rotación habitual</h3>
+        <p>Selección continua de rock alternativo independiente.</p>
+      </div>
+      <p>Aún no hay bloques con horario publicados.</p>
+    </div>
+  </section>
+
+  <footer class="pie">Radio1924 · Lima, Perú</footer>
+</main>
+
+<audio #audio preload="metadata" (ended)="alTerminarPista()" (error)="falloDeAudio()"></audio>
+
+<section class="barra-reproductor" aria-label="Reproductor de Radio1924">
+  <div class="contenedor reproductor-interior">
+    <div class="pista-mini">
+      @if (directo?.cancion?.portadaUrl; as portada) {
+  <img class="portada-mini" [src]="portada" alt="">
+} @else {
+  <span class="portada-mini" aria-hidden="true"></span>
+}
+      <div>
+        @if (directo) {
+          <small>● En vivo</small>
+          <strong>{{ directo.cancion.titulo }}</strong>
+          <span>{{ directo.cancion.artista }}</span>
+        } @else {
+          <strong>Radio1924</strong>
+          <span>Emisión no disponible</span>
+        }
+      </div>
+    </div>
+
+    <button class="boton-redondo" type="button" (click)="alternar()" [attr.aria-label]="accion"
+            [disabled]="!directo && !sintonizada()">
+      <span aria-hidden="true">{{ sintonizada() ? 'Ⅱ' : '▶' }}</span>
+    </button>
+
+
+    <label class="volumen">
+      <span>Volumen</span>
+      <input #volumen aria-label="Volumen" type="range" min="0" max="1" step="0.05" value="1"
+             (input)="audio.volume = volumen.valueAsNumber">
+    </label>
+  </div>
+</section>
