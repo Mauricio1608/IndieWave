@@ -3,13 +3,14 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Cancion } from '../../models/radio';
 import { RadioService } from '../../services/radio.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { SesionService } from '../../services/sesion.service';
 
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.html',
-  styleUrl: './admin.css'
+  styleUrl: './admin.css',
+  imports: [RouterLink]
 })
 export class Admin implements OnInit {
   readonly radio = inject(RadioService);

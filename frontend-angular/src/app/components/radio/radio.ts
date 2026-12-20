@@ -1,5 +1,5 @@
 import {
-  Component, DestroyRef, ElementRef, OnInit, ViewChild, inject, signal
+  Component, DestroyRef, ElementRef, OnInit, ViewChild, inject, signal, effect
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Cancion, Emision } from '../../models/radio';
@@ -9,6 +9,8 @@ import { EMPTY, Subject, catchError, exhaustMap, merge, of, timer, firstValueFro
 import { ActivatedRoute, Router } from '@angular/router';
 import { BibliotecaService } from '../../services/biblioteca.service';
 import { SesionService } from '../../services/sesion.service';
+import { Horario, ParrillaService, hora } from '../../services/parrilla.service';
+import { MicrofonoService } from '../../services/microfono.service';
 
 @Component({
   selector: 'app-radio',
@@ -20,6 +22,9 @@ export class Radio implements OnInit {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly biblioteca = inject(BibliotecaService);
+  private readonly parrilla = inject(ParrillaService);
+  readonly horarios = signal<Horario[]>([]);
+  readonly hora = hora;
   readonly sesion = inject(SesionService);
 
   readonly guardadas = signal(new Set<number>());
@@ -41,8 +46,28 @@ export class Radio implements OnInit {
     27, 63, 40, 31, 50, 26, 42, 64, 36, 54, 25, 39, 62, 45, 30, 56,
     22, 66, 38, 50, 28, 43, 58, 29, 37, 59, 33, 47, 25, 62, 44, 33
   ];
+  readonly microfono = inject(MicrofonoService);
+readonly nivel = signal(1);
+private bloqueCargado: string | null = null;
+
+@ViewChild('voz', { static: true })
+private vozRef!: ElementRef<HTMLAudioElement>;
+
+constructor() {
+  effect(() => this.ajustarVolumen(this.nivel(), this.microfono.vozAlAire()));
+  this.destroyRef.onDestroy(() => void this.microfono.dejarEscucha());
+}
+
+private ajustarVolumen(nivel: number, vozAlAire: boolean) {
+  if (this.audioRef) this.audioRef.nativeElement.volume = nivel * (vozAlAire ? 0.3 : 1);
+  if (this.vozRef) this.vozRef.nativeElement.volume = nivel;
+}
 
   ngOnInit() {
+    timer(0, 30000).pipe(
+  exhaustMap(() => this.parrilla.horarios().pipe(catchError(() => EMPTY))),
+  takeUntilDestroyed(this.destroyRef)
+).subscribe(horarios => this.horarios.set(horarios));
     if (this.sesion.esOyente()) {
   this.biblioteca.listar().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
     next: lista => this.guardadas.update(ids => new Set([...ids, ...lista.map(c => c.id)])),
@@ -70,7 +95,7 @@ export class Radio implements OnInit {
     this.recibidaEn = performance.now();
 
     if (!emision) {
-      this.sintonizada.set(false);
+      this.pistaCargada = null;
       this.audioRef.nativeElement.pause();
       this.aviso.set('');
     } else if (this.sintonizada()) {
@@ -122,20 +147,24 @@ alTerminarPista() {
     if (this.sintonizada()) {
       this.sintonizada.set(false);
       audio.pause();
+      void this.microfono.dejarEscucha();
       return;
     }
 
+    this.sintonizada.set(true);
+    this.ajustarVolumen(this.nivel(), this.microfono.vozAlAire());
+    void this.microfono.escuchar(this.vozRef.nativeElement);
+
     const emision = this.emision();
     if (emision) {
-      this.sintonizada.set(true);
       const posicion = emision.posicionMs + performance.now() - this.recibidaEn;
-      this.cargar(emision.cancion, posicion);
+      this.cargar(emision.cancion, posicion, emision.bloque);
     }
   }
 
   falloDeAudio() {
-    this.sintonizada.set(false);
-    this.aviso.set('No se pudo reproducir el audio. Pulsa Escuchar radio para reintentar.');
+    this.pistaCargada = null;
+    this.aviso.set('No se pudo reproducir la música.');
   }
 
   private sincronizar(emision: Emision) {
@@ -143,18 +172,20 @@ alTerminarPista() {
     const posicion = emision.posicionMs / 1000;
     const reinicioPista = audio.ended && emision.posicionMs < emision.cancion.duracionMs - 500;
 
-if (this.pistaCargada !== emision.cancion.id || reinicioPista) {
-      this.cargar(emision.cancion, emision.posicionMs);
+    if (this.pistaCargada !== emision.cancion.id ||
+        this.bloqueCargado !== emision.bloque || reinicioPista) {
+      this.cargar(emision.cancion, emision.posicionMs, emision.bloque);
     } else if (!audio.paused && audio.readyState > 0 &&
                Math.abs(audio.currentTime - posicion) > 2) {
       audio.currentTime = posicion;
     }
   }
 
-  private cargar(cancion: Cancion, posicionMs: number) {
+  private cargar(cancion: Cancion, posicionMs: number, bloque: string | null) {
     const audio = this.audioRef.nativeElement;
     const inicioCarga = performance.now();
     this.pistaCargada = cancion.id;
+    this.bloqueCargado = bloque;
     this.aviso.set('');
 
     audio.onloadedmetadata = () => {

@@ -47,7 +47,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 @EnableConfigurationProperties(SeguridadProperties.class)
 public class SecurityConfig {
     private static final String[] LECTURA_PUBLICA = {
-            "/api/radio", "/api/canciones/*/audio", "/api/canciones/*/portada"
+            "/api/radio", "/api/canciones/*/audio", "/api/canciones/*/portada", "/api/programacion", "/api/microfono/escuchar"
     };
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SeguridadProperties propiedades,
@@ -74,6 +74,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.PATCH, "/api/canciones/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/canciones/*").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(jwt -> jwt.jwt(config -> config.jwtAuthenticationConverter(conversor)));
 

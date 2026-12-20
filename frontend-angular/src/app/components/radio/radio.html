@@ -1,7 +1,15 @@
 @let directo = emision();
 @let accion = sintonizada() ? 'Pausar' : 'Escuchar radio';
 
-@if (directo && !sesion.esAdmin()) {
+@if (microfono.vozAlAire()) {
+  <p role="status">Micrófono al aire</p>
+}
+@if (microfono.requiereAudio()) {
+  <button class="boton-crema" type="button" (click)="microfono.habilitarVoz()">
+    Escuchar voz
+  </button>
+}
+@if (directo && !directo.locucion && !sesion.esAdmin()) {
   <button class="boton-guardar" type="button" (click)="guardarAlAire(directo.cancion.id)"
           [disabled]="guardando() || (sesion.esOyente() && guardadas().has(directo.cancion.id))"
           [attr.aria-label]="sesion.esOyente() && guardadas().has(directo.cancion.id)
@@ -64,18 +72,25 @@
     <div class="bloque-programa">
       <div>
         <p class="estado">{{ directo ? 'Al aire' : 'Emisión no disponible' }}</p>
-        <h3>Rotación habitual</h3>
+        <h3>{{ directo?.bloque ?? 'Rotación habitual' }}</h3>
         <p>Selección continua de rock alternativo independiente.</p>
       </div>
-      <p>Aún no hay bloques con horario publicados.</p>
     </div>
+    @for (horario of horarios(); track horario.id) {
+  <div class="bloque-programa">
+    <strong>{{ horario.nombre }}</strong>
+    <span>{{ hora(horario.inicio) }}–{{ hora(horario.fin) }} · Lima</span>
+  </div>
+} @empty {
+  <p>Aún no hay bloques con horario publicados.</p>
+}
   </section>
 
   <footer class="pie">Radio1924 · Lima, Perú</footer>
 </main>
 
 <audio #audio preload="metadata" (ended)="alTerminarPista()" (error)="falloDeAudio()"></audio>
-
+<audio #voz autoplay></audio>
 <section class="barra-reproductor" aria-label="Reproductor de Radio1924">
   <div class="contenedor reproductor-interior">
     <div class="pista-mini">
@@ -96,8 +111,7 @@
       </div>
     </div>
 
-    <button class="boton-redondo" type="button" (click)="alternar()" [attr.aria-label]="accion"
-            [disabled]="!directo && !sintonizada()">
+    <button class="boton-redondo" type="button" (click)="alternar()" [attr.aria-label]="accion">
       <span aria-hidden="true">{{ sintonizada() ? 'Ⅱ' : '▶' }}</span>
     </button>
 
@@ -105,7 +119,7 @@
     <label class="volumen">
       <span>Volumen</span>
       <input #volumen aria-label="Volumen" type="range" min="0" max="1" step="0.05" value="1"
-             (input)="audio.volume = volumen.valueAsNumber">
+             (input)="nivel.set(volumen.valueAsNumber)"="audio.volume = volumen.valueAsNumber">
     </label>
   </div>
 </section>

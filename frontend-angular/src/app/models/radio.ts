@@ -9,4 +9,6 @@ export interface Cancion {
 export interface Emision {
   cancion: Cancion;
   posicionMs: number;
+  bloque: string | null;
+  locucion: boolean;
 }

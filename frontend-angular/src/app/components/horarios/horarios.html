@@ -1,0 +1,84 @@
+<main class="contenedor admin">
+  <header class="admin-titulo">
+    <div>
+      <h2>Listas y horarios</h2>
+      <p>Programación diaria · Lima, Perú</p>
+    </div>
+    <a class="enlace-admin" routerLink="/admin">Volver al catálogo</a>
+  </header>
+
+  <form class="formulario-admin" (ngSubmit)="guardar()">
+    <h3>{{ id === null ? 'Nuevo bloque' : 'Editar bloque' }}</h3>
+    <label>Nombre <input name="nombre" [(ngModel)]="nombre" maxlength="100" required></label>
+    <label>Inicio <input name="inicio" [(ngModel)]="inicio" type="time" required></label>
+    <label>Fin <input name="fin" [(ngModel)]="fin" type="time" required></label>
+
+    <label>Audio del catálogo
+      <select #pista>
+        @for (cancion of catalogo(); track cancion.id) {
+          <option [value]="cancion.id">{{ cancion.titulo }} · {{ cancion.artista }}</option>
+        }
+      </select>
+    </label>
+
+    <div>
+      <input id="es-locucion" #locucion type="checkbox">
+      <label for="es-locucion">Marcar como locución</label>
+    </div>
+
+    <button class="contorno" type="button" (click)="agregar(pista.value, locucion.checked)"
+            [disabled]="ocupado() || !catalogo().length">Añadir a la cola</button>
+
+    <ol>
+      @for (item of pistas(); track $index) {
+        <li>
+          <strong>{{ tema(item.cancionId)?.titulo }}</strong>
+          @if (item.locucion) { <small> · Locución</small> }
+          <div class="acciones-pista">
+            <button type="button" class="contorno" (click)="mover($index, -1)" [disabled]="$first">Subir</button>
+            <button type="button" class="contorno" (click)="mover($index, 1)" [disabled]="$last">Bajar</button>
+            <button type="button" class="contorno" (click)="quitar($index)">Quitar</button>
+          </div>
+        </li>
+      }
+    </ol>
+
+    <small>Duración de la lista: {{ duracion() / 60000 | number:'1.0-1' }} min</small>
+    <div class="acciones-admin">
+      <button class="primario" type="submit" [disabled]="ocupado() || !pistas().length">Guardar horario</button>
+      @if (id !== null) {
+        <button class="contorno" type="button" (click)="nuevo()" [disabled]="ocupado()">Cancelar edición</button>
+      }
+    </div>
+  </form>
+
+  @if (aviso()) {
+    <p role="status">{{ aviso() }}</p>
+  }
+
+  <h3>Bloques programados</h3>
+@if (idActivo() !== null) {
+  <button class="contorno" type="button" (click)="volverARotacion()" [disabled]="ocupado()">
+    Volver a la rotación
+  </button>
+}
+  @for (bloque of bloques(); track bloque.horario.id) {
+    <div class="previa-admin">
+      <div>
+        <strong>{{ bloque.horario.nombre }}</strong>
+        <p>{{ hora(bloque.horario.inicio) }}–{{ hora(bloque.horario.fin) }}
+          · {{ bloque.pistas.length }} pistas</p>
+      </div>
+      <div class="acciones-pista">
+        <button class="primario" type="button" (click)="activar(bloque.horario.id)"
+        [disabled]="ocupado() || idActivo() === bloque.horario.id">
+  {{ idActivo() === bloque.horario.id ? 'Al aire' : 'Activar bloque' }}
+</button>
+        <button class="contorno" type="button" (click)="editar(bloque)" [disabled]="ocupado()">Editar</button>
+        <button class="contorno" type="button" (click)="eliminar(bloque)" [disabled]="ocupado()">Eliminar bloque</button>
+      </div>
+    </div>
+  } @empty {
+    <p>Aún no hay bloques publicados.</p>
+  }
+</main>

@@ -27,13 +27,15 @@ public class ProgramacionService {
     private final IEstadoRadioRepository estados;
     private final IAlmacenAudio almacen;
     private final Clock reloj;
+    private final ParrillaService parrilla;
 
     public ProgramacionService(ICancionRepository canciones, IEstadoRadioRepository estados,
-                               IAlmacenAudio almacen, Clock reloj) {
+                               IAlmacenAudio almacen, Clock reloj, ParrillaService parrilla) {
         this.canciones = canciones;
         this.estados = estados;
         this.almacen = almacen;
         this.reloj = reloj;
+        this.parrilla = parrilla;
     }
 
     @Transactional(rollbackFor = IOException.class)
@@ -58,6 +60,11 @@ public class ProgramacionService {
     }
 
     private EmisionDTO calcularEmision(EstadoRadio estado) {
+        var horario = parrilla.alAire(estado, reloj.instant());
+        if (horario.isPresent()) {
+            return horario.get();
+        }
+
         var lista = canciones.findAllByOrderByIdAsc().stream().map(CancionDTO::desde).toList();
         return programacion(lista, reloj.millis() - estado.getInicioMs());
     }

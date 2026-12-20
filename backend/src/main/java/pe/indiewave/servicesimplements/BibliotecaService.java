@@ -38,8 +38,8 @@ public class BibliotecaService {
     @Transactional
     public void guardar(String correo, long id) {
         var alAire = programacion.enVivoParaGuardar();
-        if (alAire.cancion().id() != id) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esa canción ya no está al aire.");
+        if (alAire.locucion() || alAire.cancion().id() != id) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta pista no se puede guardar.");
         }
         oyentes.guardar(correo, id);
     }

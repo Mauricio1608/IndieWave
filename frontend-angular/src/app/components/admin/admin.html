@@ -8,7 +8,7 @@
       <div class="acciones-admin">
         <button class="primario" type="button" (click)="cerrarFormulario(); mostrarSubida.set(true)"
         [disabled]="ocupado() || mostrarSubida() || !!editando()">
-  Subir MP3
+  Subir MP3<a class="enlace-admin" routerLink="/admin/horarios">Listas y horarios</a>
 </button>
       </div>
     </header>

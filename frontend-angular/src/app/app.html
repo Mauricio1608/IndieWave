@@ -18,6 +18,22 @@
     </nav>
 
     <div class="grupo-sesion">
+      @if (sesion.esAdmin()) {
+  @if (microfono.transmitiendo()) {
+    <button class="enlace-admin" type="button" (click)="microfono.alternarSilencio()"
+            [disabled]="microfono.ocupado()">
+      {{ microfono.silenciado() ? 'Quitar silencio' : 'Mutear micrófono' }}
+    </button>
+    <button class="enlace-admin" type="button" (click)="microfono.apagar()">Cerrar micrófono</button>
+  } @else {
+    <button class="enlace-admin" type="button" (click)="microfono.conectarMicrofono()"
+            [disabled]="microfono.ocupado()">Activar micrófono</button>
+  }
+
+  @if (microfono.error()) {
+    <span role="status">{{ microfono.error() }}</span>
+  }
+}
       @if (sesion.activa()) {
         <button class="enlace-admin" type="button" (click)="cerrarSesion()">Cerrar sesión</button>
       } @else {
