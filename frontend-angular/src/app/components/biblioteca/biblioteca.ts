@@ -6,6 +6,7 @@ import { Cancion } from '../../models/radio';
 import { BibliotecaService } from '../../services/biblioteca.service';
 import { RadioService } from '../../services/radio.service';
 import { SesionService } from '../../services/sesion.service';
+import { urlApi } from '../../api-url';
 
 @Component({
   selector: 'app-biblioteca',
@@ -16,6 +17,7 @@ export class Biblioteca implements OnInit {
   private readonly biblioteca = inject(BibliotecaService);
   readonly sesion = inject(SesionService);
   readonly radio = inject(RadioService);
+  readonly urlApi = urlApi;
 
   readonly canciones = signal<Cancion[]>([]);
   readonly seleccion = signal<Cancion | null>(null);

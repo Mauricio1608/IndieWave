@@ -32,7 +32,7 @@
     }
 
     @if (pista?.portadaUrl; as portada) {
-      <img class="mini-admin" [src]="portada" alt="Portada actual">
+      <img class="mini-admin" [src]="urlApi(portada)" alt="Portada actual">
     }
 
     <label>Portada JPG o PNG
@@ -73,7 +73,7 @@
       @for (cancion of visibles(); track cancion.id) {
         <li>
           @if (cancion.portadaUrl; as portada) {
-  <img class="mini-admin" [src]="portada" alt="">
+  <img class="mini-admin" [src]="urlApi(portada)" alt="">
 } @else {
   <span class="mini-admin" aria-hidden="true">♫</span>
 }

@@ -11,6 +11,7 @@ import { BibliotecaService } from '../../services/biblioteca.service';
 import { SesionService } from '../../services/sesion.service';
 import { Horario, ParrillaService, hora } from '../../services/parrilla.service';
 import { MicrofonoService } from '../../services/microfono.service';
+import { urlApi } from '../../api-url';
 
 @Component({
   selector: 'app-radio',
@@ -26,7 +27,7 @@ export class Radio implements OnInit {
   readonly horarios = signal<Horario[]>([]);
   readonly hora = hora;
   readonly sesion = inject(SesionService);
-
+  readonly urlApi = urlApi;
   readonly guardadas = signal(new Set<number>());
   readonly guardando = signal(false);
   readonly avisoBiblioteca = signal('');

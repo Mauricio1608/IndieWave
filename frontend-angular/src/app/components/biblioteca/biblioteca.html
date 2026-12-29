@@ -13,7 +13,7 @@
       @for (cancion of canciones(); track cancion.id) {
         <li>
           @if (cancion.portadaUrl; as portada) {
-            <img [src]="portada" alt="">
+            <img [src]="urlApi(portada)" alt="">
           }
           <div class="biblioteca-pista">
             <strong>{{ cancion.titulo }}</strong>

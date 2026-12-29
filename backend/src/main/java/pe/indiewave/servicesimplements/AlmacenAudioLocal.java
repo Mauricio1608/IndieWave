@@ -6,6 +6,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import pe.indiewave.servicesinterfaces.IAlmacenAudio;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -16,6 +17,7 @@ import java.nio.file.StandardCopyOption;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
+@ConditionalOnProperty(name = "radio.almacen", havingValue = "local", matchIfMissing = true)
 public class AlmacenAudioLocal implements IAlmacenAudio {
     private final Path directorio;
 

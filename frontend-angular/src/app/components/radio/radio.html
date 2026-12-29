@@ -34,7 +34,7 @@
   <section class="panel-radio" aria-label="Radio en directo">
     <div class="portada-radio" aria-hidden="true">
       @if (directo?.cancion?.portadaUrl; as portada) {
-  <img [src]="portada" alt="">
+  <img [src]="urlApi(portada)" alt="">
 } @else {
   <span>1924</span>
 }
@@ -94,22 +94,34 @@
 <section class="barra-reproductor" aria-label="Reproductor de Radio1924">
   <div class="contenedor reproductor-interior">
     <div class="pista-mini">
-      @if (directo?.cancion?.portadaUrl; as portada) {
-  <img class="portada-mini" [src]="portada" alt="">
-} @else {
-  <span class="portada-mini" aria-hidden="true"></span>
-}
-      <div>
-        @if (directo) {
-          <small>● En vivo</small>
-          <strong>{{ directo.cancion.titulo }}</strong>
-          <span>{{ directo.cancion.artista }}</span>
-        } @else {
-          <strong>Radio1924</strong>
-          <span>Emisión no disponible</span>
-        }
-      </div>
-    </div>
+  @if (directo?.cancion?.portadaUrl; as portada) {
+    <img class="portada-mini" [src]="urlApi(portada)" alt="">
+  } @else {
+    <span class="portada-mini" aria-hidden="true"></span>
+  }
+
+  <div>
+    @if (directo) {
+      <small>● En vivo</small>
+      <strong>{{ directo.cancion.titulo }}</strong>
+      <span>{{ directo.cancion.artista }}</span>
+    } @else {
+      <strong>Radio1924</strong>
+      <span>Emisión no disponible</span>
+    }
+  </div>
+
+  @if (directo && !directo.locucion && !sesion.esAdmin()) {
+    @let guardada = sesion.esOyente() && guardadas().has(directo.cancion.id);
+    <button class="boton-guardar" type="button"
+            (click)="guardarAlAire(directo.cancion.id)"
+            [class.guardada]="guardada"
+            [disabled]="guardando() || guardada"
+            [attr.aria-label]="guardada ? 'Guardada en Mi biblioteca' : 'Guardar en Mi biblioteca'">
+      <span aria-hidden="true">Ⓤ</span>
+    </button>
+  }
+</div>
 
     <button class="boton-redondo" type="button" (click)="alternar()" [attr.aria-label]="accion">
       <span aria-hidden="true">{{ sintonizada() ? 'Ⅱ' : '▶' }}</span>
@@ -117,9 +129,9 @@
 
 
     <label class="volumen">
-      <span>Volumen</span>
-      <input #volumen aria-label="Volumen" type="range" min="0" max="1" step="0.05" value="1"
-             (input)="nivel.set(volumen.valueAsNumber)"="audio.volume = volumen.valueAsNumber">
-    </label>
+  <span>Volumen</span>
+  <input #volumen aria-label="Volumen" type="range" min="0" max="1" step="0.05"
+         value="1" (input)="nivel.set(volumen.valueAsNumber)">
+</label>
   </div>
 </section>

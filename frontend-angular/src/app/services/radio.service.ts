@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Cancion, Emision } from '../models/radio';
+import { urlApi } from '../api-url';
 
 @Injectable({ providedIn: 'root' })
 export class RadioService {
@@ -34,6 +35,6 @@ eliminar(token: string, id: number) {
   }
 
   audio(id: number): string {
-    return `/api/canciones/${id}/audio`;
-  }
+  return urlApi(`/api/canciones/${id}/audio`);
+}
 }

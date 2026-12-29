@@ -5,6 +5,7 @@ import { Cancion } from '../../models/radio';
 import { RadioService } from '../../services/radio.service';
 import { Router, RouterLink } from '@angular/router';
 import { SesionService } from '../../services/sesion.service';
+import { urlApi } from '../../api-url';
 
 @Component({
   selector: 'app-admin',
@@ -24,7 +25,8 @@ export class Admin implements OnInit {
   readonly mostrarSubida = signal(false);
   readonly editando = signal<Cancion | null>(null);
   readonly previa = signal<Cancion | null>(null);
-
+  readonly urlApi = urlApi;
+  
   readonly visibles = computed(() => {
     const texto = this.busqueda().trim().toLocaleLowerCase('es');
     return this.canciones().filter(cancion =>

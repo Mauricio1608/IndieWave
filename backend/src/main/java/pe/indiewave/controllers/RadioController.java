@@ -3,6 +3,7 @@ package pe.indiewave.controllers;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -45,8 +46,13 @@ public class RadioController {
     }
 
     @GetMapping("/canciones/{id}/audio")
-    public ResponseEntity<Resource> audio(@PathVariable long id) {
+    public ResponseEntity<Resource> audio(@PathVariable long id) throws IOException {
         var recurso = radio.audio(id);
+        if (recurso instanceof UrlResource remoto) {
+            return ResponseEntity.status(HttpStatus.TEMPORARY_REDIRECT)
+                    .cacheControl(CacheControl.noStore())
+                    .location(remoto.getURI()).build();
+        }
         String tipo = recurso.getFilename().endsWith(".mp3") ? "audio/mpeg" : "audio/wav";
         return ResponseEntity.ok()
                 .header("X-Content-Type-Options", "nosniff")
@@ -81,8 +87,13 @@ public class RadioController {
     }
 
     @GetMapping("/canciones/{id}/portada")
-    public ResponseEntity<Resource> portada(@PathVariable long id) {
+    public ResponseEntity<Resource> portada(@PathVariable long id) throws IOException {
         var recurso = radio.portada(id);
+        if (recurso instanceof UrlResource remoto) {
+            return ResponseEntity.status(HttpStatus.TEMPORARY_REDIRECT)
+                    .cacheControl(CacheControl.noStore())
+                    .location(remoto.getURI()).build();
+        }
         var tipo = recurso.getFilename().endsWith(".jpg") ? MediaType.IMAGE_JPEG : MediaType.IMAGE_PNG;
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
